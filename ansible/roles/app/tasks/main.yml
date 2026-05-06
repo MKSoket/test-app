@@ -1,0 +1,36 @@
+---
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Copy Dockerfile
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../Dockerfile"
+    dest: "{{ app_dir }}/Dockerfile"
+    mode: "0644"
+  notify: Restart simple app
+
+- name: Copy Docker Compose file
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../docker-compose.yml"
+    dest: "{{ app_dir }}/docker-compose.yml"
+    mode: "0644"
+  notify: Restart simple app
+
+- name: Copy application source
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../app/"
+    dest: "{{ app_dir }}/app/"
+    mode: preserve
+  notify: Restart simple app
+
+- name: Start application if no files changed
+  ansible.builtin.command: docker compose up -d --build
+  args:
+    chdir: "{{ app_dir }}"
+  changed_when: false
+
+- name: Flush application restart handler
+  ansible.builtin.meta: flush_handlers

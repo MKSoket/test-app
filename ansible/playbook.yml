@@ -1,0 +1,9 @@
+---
+- name: Deploy simple app
+  hosts: app_servers
+  become: true
+  vars:
+    app_dir: /opt/simple-app
+  roles:
+    - docker
+    - app

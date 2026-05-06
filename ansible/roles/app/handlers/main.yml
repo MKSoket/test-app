@@ -1,0 +1,6 @@
+---
+- name: Restart simple app
+  ansible.builtin.command: docker compose up -d --build
+  args:
+    chdir: "{{ app_dir }}"
+  changed_when: true
